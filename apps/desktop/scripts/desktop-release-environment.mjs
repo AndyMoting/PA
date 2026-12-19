@@ -3,6 +3,14 @@
 /** Environment variable that supplies the Electron application identifier. */
 export const DESKTOP_APP_ID_ENV = 'DSH_DESKTOP_APP_ID'
 
+/**
+ * PA's application identity. Every value differs from DeepSeek Harness so that both applications
+ * install, run, and uninstall side by side without sharing an id, a protocol, or a data directory.
+ */
+export const PA_DESKTOP_APP_ID = 'io.github.andymoting.pa'
+export const PA_PRODUCT_NAME = 'PA'
+export const PA_PROTOCOL_SCHEME = 'pa'
+
 /** Environment variable that supplies electron-builder's macOS certificate qualifier. */
 export const MACOS_SIGNING_IDENTITY_ENV = 'DSH_DESKTOP_MACOS_SIGNING_IDENTITY'
 
@@ -57,11 +65,11 @@ export function resolveNpmRegistry(env) {
 
 /**
  * Resolve and validate the application identifier shared by every platform target.
- * @param {NodeJS.ProcessEnv} env - Packaging environment.
+ * @param {NodeJS.ProcessEnv} env - Packaging environment; an absent variable selects {@link PA_DESKTOP_APP_ID}.
  * @returns {string} Reverse-DNS application identifier.
  */
 export function resolveDesktopAppId(env) {
-  const appId = requireEnvironmentValue(env, DESKTOP_APP_ID_ENV)
+  const appId = env[DESKTOP_APP_ID_ENV] === undefined ? PA_DESKTOP_APP_ID : requireEnvironmentValue(env, DESKTOP_APP_ID_ENV)
   if (!/^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/u.test(appId)) {
     throw new Error(`desktop release environment: ${DESKTOP_APP_ID_ENV} must be a reverse-DNS identifier`)
   }

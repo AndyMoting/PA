@@ -10,6 +10,15 @@ export const MACOS_TEAM_ID_ENV: 'DSH_DESKTOP_MACOS_TEAM_ID'
 /** Environment variable that selects the npm registry used for the bundled runtime install. */
 export const NPM_REGISTRY_ENV: 'DSH_DESKTOP_NPM_REGISTRY'
 
+/** PA's application identifier; it never equals the identifier of DeepSeek Harness. */
+export const PA_DESKTOP_APP_ID: 'io.github.andymoting.pa'
+
+/** Product name PA shows in installers, shortcuts, window chrome, and its user data directory. */
+export const PA_PRODUCT_NAME: 'PA'
+
+/** URL scheme PA registers instead of DeepSeek Harness's `dsh`. */
+export const PA_PROTOCOL_SCHEME: 'pa'
+
 /** Public identity expected on a macOS release. */
 export interface MacOSSigningEnvironment {
   readonly signingIdentity: string

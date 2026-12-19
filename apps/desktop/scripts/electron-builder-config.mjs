@@ -9,6 +9,9 @@ import { fileURLToPath } from 'node:url'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import {
+  PA_DESKTOP_APP_ID,
+  PA_PRODUCT_NAME,
+  PA_PROTOCOL_SCHEME,
   resolveDesktopAppId,
   resolveMacOSNotarizationEnvironment,
   resolveMacOSSigningEnvironment,
@@ -40,14 +43,6 @@ import {
 } from './macos-app-update-config.mjs'
 
 /**
- * PA's application identity. Every value differs from DeepSeek Harness so that both applications
- * install, run, and uninstall side by side without sharing an id, a protocol, or a data directory.
- */
-const PA_DESKTOP_APP_ID = 'io.github.andymoting.pa'
-const PA_PRODUCT_NAME = 'PA'
-const PA_PROTOCOL_SCHEME = 'pa'
-
-/**
  * Create electron-builder configuration from one release environment.
  * @param {NodeJS.ProcessEnv} env - Packaging environment.
  * @param {NodeJS.Platform} hostPlatform - Build-host platform used when no explicit target is present.
@@ -61,8 +56,7 @@ export function createElectronBuilderConfig(
   hostArch = process.arch,
   preparedRuntime = undefined,
 ) {
-  // An unset override selects PA's own id; an explicit one keeps upstream's validation.
-  const appId = env.DSH_DESKTOP_APP_ID === undefined ? PA_DESKTOP_APP_ID : resolveDesktopAppId(env)
+  const appId = resolveDesktopAppId(env)
   const targetPlatform = env.DSH_DESKTOP_TARGET_PLATFORM
   const resolvedPlatform = targetPlatform ?? hostPlatform
   const resolvedArch = env.DSH_DESKTOP_TARGET_ARCH ?? hostArch
