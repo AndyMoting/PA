@@ -19,8 +19,8 @@ export const DSH_HOME_DIR_NAME = '.pa'
 export const DEFAULT_DSH_HOME_DISPLAY = `~/${DSH_HOME_DIR_NAME}`
 
 /**
- * Environment variable that overrides the default PA home. It is deliberately not `PA_HOME`:
- * a machine may export `PA_HOME` for DeepSeek Harness, and inheriting that value would make
+ * Environment variable that overrides the default PA home. It is deliberately not `DSH_HOME`:
+ * a machine may export `DSH_HOME` for DeepSeek Harness, and inheriting that value would make
  * both applications share one home.
  */
 export const DSH_HOME_ENV = 'PA_HOME'
