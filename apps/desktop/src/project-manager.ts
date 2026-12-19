@@ -29,7 +29,11 @@ const PROJECT_NAME = '@deepseek-ai/dsh-desktop-runtime'
 const DSH_PACKAGE = '@deepseek-ai/dsh'
 const CORE_BUILD_PACKAGE = '@deepseek-ai/dsh-subprocess-local'
 const WEB_PROFILE = PROFILE_TEMPLATES.web as ProfileTemplate
-const DESKTOP_BUNDLES = [...WEB_PROFILE.bundles, DESKTOP_HOST_PACKAGE]
+/** Bundle list that a PA release without `dsh-flash-presets` writes into a Desktop profile. */
+const EARLIER_DESKTOP_BUNDLES: readonly string[] = [...WEB_PROFILE.bundles, DESKTOP_HOST_PACKAGE]
+/** Third-party bundle PA ships switched on after every first-party layer, so its overrides reach the rows they edit. */
+const FLASH_PRESETS_BUNDLE = 'dsh-flash-presets'
+const DESKTOP_BUNDLES = [...EARLIER_DESKTOP_BUNDLES, FLASH_PRESETS_BUNDLE]
 const WORKSPACE_SETTINGS = 'nodeLinker: hoisted\nautoInstallPeers: false\n'
 function writeJson(path: string, value: unknown): void {
   writeFileSync(path, `${JSON.stringify(value, undefined, 2)}\n`, { mode: 0o600 })
@@ -170,11 +174,20 @@ export function createDevelopmentProjectMetadata(projectDir: string, release: De
   writeFileSync(join(projectDir, 'pnpm-workspace.yaml'), workspaceFile(), { mode: 0o600 })
 }
 
-/** Initialize the desktop profile and retain its private bundle in existing compositions. */
+/**
+ * Initialize the desktop profile and retain its private bundle in existing compositions.
+ * A profile that still lists exactly the bundles an earlier PA release wrote gains the shipped `dsh-flash-presets`
+ * layer; any other list is the person's own and is left alone.
+ */
 export function createPluginProfile(projectDir: string): void {
   initProfile(projectDir, DESKTOP_BUNDLES)
   const manifest = readProfileManifest('dsh', projectDir)
   const bundles = manifest.dsh?.profile?.bundles ?? []
+  if (bundles.includes(FLASH_PRESETS_BUNDLE)) return
+  if (bundles.length === EARLIER_DESKTOP_BUNDLES.length && bundles.every((name, index) => name === EARLIER_DESKTOP_BUNDLES[index])) {
+    writeProfileBundles(projectDir, manifest, [...DESKTOP_BUNDLES])
+    return
+  }
   if (bundles.includes(DESKTOP_HOST_PACKAGE)) return
   const hostIndex = bundles.findLastIndex(name => WEB_PROFILE.bundles.includes(name)) + 1
   writeProfileBundles(projectDir, manifest, [

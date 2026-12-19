@@ -343,3 +343,25 @@ it('adds the Desktop bundle to an existing profile before third-party overrides 
     '@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-desktop-host', 'third-party',
   ])
 })
+
+it('adds the shipped dsh-flash-presets bundle to a profile that still lists the earlier default bundles, once', () => {
+  const root = temporaryRoot()
+  createPluginProfile(root)
+  const manifest = readProfileManifest('test', root)
+  const earlier = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-desktop-host']
+  writeProfileManifest(root, { ...manifest, dsh: { profile: { bundles: [...earlier] } } })
+  createPluginProfile(root)
+  createPluginProfile(root)
+  expect(readProfileManifest('test', root).dsh?.profile?.bundles).toEqual([...earlier, 'dsh-flash-presets'])
+})
+
+it('leaves a Desktop profile whose bundle list the person changed without dsh-flash-presets', () => {
+  const root = temporaryRoot()
+  createPluginProfile(root)
+  const manifest = readProfileManifest('test', root)
+  // The same bundles in another order are a person's own list, not the one PA wrote.
+  const own = ['@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-base', '@deepseek-ai/dsh-desktop-host']
+  writeProfileManifest(root, { ...manifest, dsh: { profile: { bundles: [...own] } } })
+  createPluginProfile(root)
+  expect(readProfileManifest('test', root).dsh?.profile?.bundles).toEqual(own)
+})

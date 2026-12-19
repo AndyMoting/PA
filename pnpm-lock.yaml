@@ -642,6 +642,9 @@ importers:
       commander:
         specifier: ^15.0.0
         version: 15.0.0
+      dsh-flash-presets:
+        specifier: 0.4.2
+        version: 0.4.2(@deepseek-ai/dsh-llm@packages+llm+llm)(@deepseek-ai/dsh-tools@packages+core+tools)(@deepseek-ai/schemastery@vendor+schemastery)(zod@4.6.6)
       js-yaml:
         specifier: ^4.3.2
         version: 4.3.2
@@ -29909,6 +29912,24 @@ packages:
     resolution: {integrity: sha512-uBq4egWHTcTt33a72vpSG0z3HnPuIl6NqYcTrKEg2azoEyl2hpW0zqlxysq2pK9HlDIHyHyakeYaYnSAwd8bow==}
     engines: {node: '>=12'}
 
+  dsh-flash-presets@0.4.2:
+    resolution: {integrity: sha512-tBueVpCKBnQHxvBeES/M9pH5WgFHF9UBFrlZ4vZJQSTXXCfdoPoQiM8OonVKxF51BXMLGynbudHGJyH7K2W3Kw==}
+    engines: {dsh: '>=0.2.1-rc.5', node: '>=22.15'}
+    peerDependencies:
+      '@deepseek-ai/dsh-llm': '>=0.2.1-rc.5'
+      '@deepseek-ai/dsh-tools': '>=0.2.1-rc.5'
+      '@deepseek-ai/schemastery': '*'
+      zod: '*'
+    peerDependenciesMeta:
+      '@deepseek-ai/dsh-llm':
+        optional: true
+      '@deepseek-ai/dsh-tools':
+        optional: true
+      '@deepseek-ai/schemastery':
+        optional: true
+      zod:
+        optional: true
+
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
     engines: {node: ^22.18.0 || >=24.0.0}
@@ -38021,6 +38042,13 @@ snapshots:
       dotenv: 16.6.1
 
   dotenv@16.6.1: {}
+
+  dsh-flash-presets@0.4.2(@deepseek-ai/dsh-llm@packages+llm+llm)(@deepseek-ai/dsh-tools@packages+core+tools)(@deepseek-ai/schemastery@vendor+schemastery)(zod@4.6.6):
+    optionalDependencies:
+      '@deepseek-ai/dsh-llm': link:packages/llm/llm
+      '@deepseek-ai/dsh-tools': link:packages/core/tools
+      '@deepseek-ai/schemastery': link:vendor/schemastery
+      zod: 4.6.6
 
   dts-resolver@3.0.0(oxc-resolver@11.20.0):
     optionalDependencies:

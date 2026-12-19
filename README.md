@@ -3,6 +3,8 @@
 English | [中文](README.zh.md)
 
 > **PA** is a personal agent built on DeepSeek Harness, maintained here as an independent fork. It is a different product from DeepSeek Harness by DeepSeek AI, and the two can be installed on one machine: PA uses its own application id `io.github.andymoting.pa`, the `pa://` protocol, the `pa` command, and its own data directory (`$PA_HOME`, default `~/.pa`). The upstream documentation is kept unchanged; passages that name the product or `$DSH_HOME` describe upstream behavior.
+>
+> The Desktop profile ships with the third-party bundle [`dsh-flash-presets`](https://github.com/LarryE135/dsh-flash-presets) (MIT, pinned at 0.4.2) selected by default; its components can be switched off on the Plugins page. PA's runtime publishes its own home as `DSH_HOME` for plugins that read that variable.
 
 DeepSeek Harness (`dsh`) is an open-source agent harness developed by [DeepSeek AI](https://deepseek.com).
 

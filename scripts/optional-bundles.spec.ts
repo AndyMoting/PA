@@ -8,7 +8,7 @@ import { describe, expect, it, onTestFinished } from 'vitest'
 import type { EntryOptions } from '@deepseek-ai/cordis-plugin-loader'
 import { loadOverlayPatches } from '../packages/boot/app-boot/src/index.ts'
 import { readPluginMeta } from '../packages/boot/app-boot/src/package-meta.ts'
-import { bundlePatchPaths, composeEntries, initProfile, readProfileManifest } from '../packages/boot/app-boot/src/profile.ts'
+import { bundlePatchPaths, composeEntries, initProfile, readProfileManifest, resolveBundleDir } from '../packages/boot/app-boot/src/profile.ts'
 import { OPTIONAL_BUNDLES, PROFILE_TEMPLATES } from '../packages/util/official-bundles/src/bundles.ts'
 import type { DshBundleManifest } from '../packages/util/package-manifest/src/types.ts'
 import { createPluginProfile } from '../apps/desktop/src/project-manager.ts'
@@ -24,6 +24,15 @@ const bundles = new Map(globSync(['packages/*/*/package.json', 'apps/desktop-hos
   const manifest = JSON.parse(readFileSync(resolve(root, path), 'utf8')) as Manifest
   return [manifest.name, { dir: dirname(resolve(root, path)), manifest }]
 }))
+
+// A bundle PA ships from npm instead of the workspace is read where the launcher installed it.
+const launcher = resolve(root, 'apps/cli/package.json')
+for (const name of Object.keys((JSON.parse(readFileSync(launcher, 'utf8')) as { dependencies?: string[] }).dependencies ?? {})) {
+  if (bundles.has(name)) continue
+  const dir = resolveBundleDir('test', name, launcher, root)
+  const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as Manifest
+  if (manifest.dsh?.bundle !== undefined) bundles.set(name, { dir, manifest })
+}
 
 function bundle(name: string): { dir: string; patches: ReturnType<typeof loadOverlayPatches> } {
   const entry = bundles.get(name)
