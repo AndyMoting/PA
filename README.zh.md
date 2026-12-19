@@ -2,6 +2,8 @@
 
 [English](README.md) | 中文
 
+> **PA** 是基于 DeepSeek Harness 构建的个人 agent，在本仓库作为独立 fork 维护。它与 DeepSeek AI 发行的 DeepSeek Harness 是不同的产品，两者可以安装在同一台机器上：PA 使用自己的应用标识 `io.github.andymoting.pa`、`pa://` 协议、`pa` 命令和独立的数据目录（`$PA_HOME`，默认 `~/.pa`）。上游文档原样保留；其中提到产品名或 `$DSH_HOME` 的内容描述的是上游行为。
+
 DeepSeek Harness（`dsh`）是由 [DeepSeek AI](https://deepseek.com) 开发的开源 agent harness（智能体框架）。
 
 它构建于**一切皆插件**的架构之上，由 [Cordis](https://github.com/cordiverse/cordis) 驱动，其设计参见论文 [_A Programming Paradigm for Spatiotemporal Composability_](https://arxiv.org/abs/2608.25512)。

@@ -1,0 +1,70 @@
+name: PA build · Windows x64 · unsigned
+
+# Builds the PA desktop installer on a GitHub-hosted Windows runner, which ships the
+# MSVC toolchain the Desktop native addons need. Upstream's package workflows target
+# DeepSeek's self-hosted release machines, so this is the fork's own entry point.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['pa', 'pa-*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pa-build-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DSH_TELEMETRY_DISABLED: '1'
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v5.0.0
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: '^24.22.3'
+      - uses: actions/setup-dotnet@v5.4.0
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install locked dependencies
+        # Hosted Windows runners format the workspace as ReFS, where pnpm's hardlinked
+        # store cannot apply and packages must be block-cloned instead.
+        run: |
+          $drive = (Split-Path -Qualifier $env:GITHUB_WORKSPACE).TrimEnd(':')
+          $fs = (Get-Volume -DriveLetter $drive).FileSystem
+          if ($fs -eq 'ReFS') {
+            pnpm install --frozen-lockfile --package-import-method=clone
+          } else {
+            pnpm install --frozen-lockfile
+          }
+          exit $LASTEXITCODE
+      - name: Check packaging configuration and toolchain
+        run: pnpm run package:desktop:win:x64 --check --unsigned
+      - name: Build the unsigned installer
+        run: pnpm run package:desktop:win:x64:unsigned
+      - name: Upload installer
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: pa-windows-x64-unsigned-${{ github.run_number }}
+          path: apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/*.exe
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload packaging diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: pa-windows-x64-logs-${{ github.run_number }}
+          include-hidden-files: true
+          path: apps/desktop/.desktop-build/packaging-runs/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -32,7 +32,7 @@ export interface ProjectSnapshotRequest {
    * Absolute paths of user-global instruction files in the home directory of the execution host, probed after every
    * project candidate within the message limit and keyed by their absolute path.
    */
-  // TODO: Resolve the remote host's effective DSH_HOME when it becomes available.
+  // TODO: Resolve the remote host's effective PA_HOME when it becomes available.
   // Until then, look for DSH instructions under $HOME/.dsh.
   readonly homeFiles?: readonly string[]
   /**

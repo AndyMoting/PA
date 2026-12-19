@@ -36,7 +36,7 @@ export async function linuxCommandOptions(home: string, image: string | undefine
   const script = `#!/bin/bash
 image='${launcher.replaceAll("'", "'\\''")}'
 if [[ ! -x "$image" ]]; then
-  echo 'dsh: AppImage unavailable. Launch DeepSeek Harness from its new location or repair the command.' >&2
+  echo 'dsh: AppImage unavailable. Launch PA from its new location or repair the command.' >&2
   exit 127
 fi
 set +m
@@ -47,5 +47,5 @@ if ! IFS= read -r -t 10 mount <&"$COPROC" || [[ "$mount" != /* || ! -x "$mount/r
 fi
 exec "$mount/resources/runtime/cli/bin/dsh" "$@"
 `
-  return { destination: join(home, '.local', 'bin', 'dsh'), launcher, script, ...registrationError ? { registrationError } : {} }
+  return { destination: join(home, '.local', 'bin', 'pa'), launcher, script, ...registrationError ? { registrationError } : {} }
 }

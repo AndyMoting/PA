@@ -725,7 +725,8 @@ function bundleGroupingOf(titles: ReadonlyMap<string, BundleTitleEntry>): Plugin
 }
 
 function defaultOwnerStateFile(): string {
-  const dshHome = nonEmpty(process.env.DSH_HOME) ?? join(homedir(), '.dsh')
+  // Mirrors the PA home rule of `@deepseek-ai/dsh-home-paths`; PA never follows `PA_HOME`.
+  const dshHome = nonEmpty(process.env.PA_HOME) ?? join(homedir(), '.pa')
   return join(dshHome, 'liveshare', 'owner-shares.json')
 }
 
