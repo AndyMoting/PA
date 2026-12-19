@@ -13,7 +13,7 @@ import { Service, type Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import { DSH_ENV_PREFIX } from '@deepseek-ai/dsh-shell'
 import type { DshEnvironment, DshEnvironmentKey } from '@deepseek-ai/dsh-shell'
-import { DSH_HOME_ENV, resolveDshHome } from '@deepseek-ai/dsh-home-paths'
+import { resolveDshHome } from '@deepseek-ai/dsh-home-paths'
 import { ShellEnvError } from './error.ts'
 import type { ToolExecution } from '@deepseek-ai/dsh-tools'
 // Declares `Context.profileContext`, the launcher-provided profile the built-ins read.
@@ -32,7 +32,7 @@ export const inject: string[] = []
 
 /** Plugin config (all optional — the built-in facts resolve without defaults). */
 export interface Config {
-  /** DeepSeek Harness home directory exposed as `PA_HOME`; defaults to `$PA_HOME` or `~/.dsh`. */
+  /** PA home directory, exposed to model shells as `DSH_HOME`. Defaults to `$PA_HOME`, then `~/.pa`. */
   dshHome?: string
 }
 
@@ -79,8 +79,12 @@ const DSH_PROFILE_KEY = `${DSH_ENV_PREFIX}PROFILE` as const
 const DSH_PROFILE_DIR_KEY = `${DSH_ENV_PREFIX}PROFILE_DIR` as const
 const DSH_INSTALL_DIR_KEY = `${DSH_ENV_PREFIX}INSTALL_DIR` as const
 const DSH_NODE_EXECUTABLE_KEY = `${DSH_ENV_PREFIX}NODE_EXECUTABLE` as const
+// Model shells keep the upstream `$DSH_HOME` spelling: skills and plugins written for DeepSeek
+// Harness resolve it, and the executor discards ambient `DSH_*` values before this snapshot is
+// injected, so the home of a parallel DeepSeek Harness installation never reaches a PA shell.
+const DSH_SHELL_HOME_KEY = `${DSH_ENV_PREFIX}HOME` as const
 const RESERVED_BASH_ENV_KEYS = new Set<DshEnvironmentKey>([
-  DSH_HOME_ENV,
+  DSH_SHELL_HOME_KEY,
   DSH_SHELL_KEY,
   DSH_SESSION_ID_KEY,
   DSH_PROFILE_KEY,
@@ -163,7 +167,7 @@ export class ShellEnvRegistry extends Service {
    */
   collect(execution: ToolExecution): DshEnvironment {
     const values: Record<DshEnvironmentKey, string> = {
-      [DSH_HOME_ENV]: this.dshHome,
+      [DSH_SHELL_HOME_KEY]: this.dshHome,
       [DSH_SHELL_KEY]: '1',
     }
     // A single-executable application runs its embedded entry instead of a script argument. The
